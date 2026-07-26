@@ -1,5 +1,51 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &2238512662994482484
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6089101961553407619}
+  - component: {fileID: 7121511594053053995}
+  m_Layer: 0
+  m_Name: WallHitEffectPool
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6089101961553407619
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2238512662994482484}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1940515215006693758}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7121511594053053995
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2238512662994482484}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d962850f99546cc46b1fae0a0201c269, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Honjo.EffectPool
+  effectPrefab: {fileID: 8512025064158952566, guid: 1f2ee09378dddb34e8378cf3af3e9842, type: 3}
+  poolSize: 10
 --- !u!1 &4023307292924554565
 GameObject:
   m_ObjectHideFlags: 0
@@ -33,6 +79,7 @@ Transform:
   - {fileID: 8842613120669186486}
   - {fileID: 2215757355533984247}
   - {fileID: 4919719684191802262}
+  - {fileID: 6089101961553407619}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &5183692707129501157
@@ -408,6 +455,14 @@ PrefabInstance:
       propertyPath: dashIndicator
       value: 
       objectReference: {fileID: 6693686602047624175}
+    - target: {fileID: 9044660036727145072, guid: 805cd793c1831a94a87c4c03500d133a, type: 3}
+      propertyPath: visualTransform
+      value: 
+      objectReference: {fileID: 8842613120669186486}
+    - target: {fileID: 9044660036727145072, guid: 805cd793c1831a94a87c4c03500d133a, type: 3}
+      propertyPath: wallHitEffectPool
+      value: 
+      objectReference: {fileID: 7121511594053053995}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

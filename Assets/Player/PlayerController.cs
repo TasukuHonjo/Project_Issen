@@ -21,6 +21,12 @@ namespace Honjo
         [Header("外部参照")]
         [SerializeField] private DashIndicator dashIndicator;
         [SerializeField] private StaminaBarUI staminaBarUI;
+        [SerializeField] private EffectPool wallHitEffectPool;
+
+        [Header("一閃（Squash & Stretch）演出")]
+        [SerializeField] private Transform visualTransform; // プレイヤーの見た目（SpriteRenderer等のオブジェクト）
+        [SerializeField] private Vector3 dashScale = new Vector3(2.2f, 0.25f, 1f); // X: 伸び(進行方向), Y: 厚み(細さ)
+        [SerializeField] private AnimationCurve scaleCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f); // 演出カーブ
 
         private Rigidbody2D rb;
         private Camera mainCamera;
@@ -47,11 +53,18 @@ namespace Honjo
         [SerializeField] private float mouseAimHoldTime = 1.0f; // マウスを止めてから非表示にするまでの維持時間（秒）
         private float mouseAimTimer = 0f;
 
+        private Vector3 originalScale = Vector3.one;
+        private Coroutine scaleCoroutine;
+
         private void Awake()
         {
             rb = GetComponent<Rigidbody2D>();
             playerInput = GetComponent<PlayerInput>();
             mainCamera = Camera.main;
+
+            // visualTransform 未割り当ての場合は自身を設定
+            if (visualTransform == null) visualTransform = transform;
+            originalScale = visualTransform.localScale;
 
             if (playerParameter != null)
             {
@@ -114,6 +127,16 @@ namespace Honjo
 
             // 3. ダッシュ方向の取得
             Vector2 dashDir = GetDashDirection();
+
+            // 【修正ポイント】ダッシュ中でない時だけ、エイム入力に合わせて回転させる
+            if (!isDashing && dashDir.sqrMagnitude > 0.01f)
+            {
+                // 入力ベクトルから角度（度数法）を計算
+                float angle = Mathf.Atan2(dashDir.y, dashDir.x) * Mathf.Rad2Deg;
+
+                // スプライトの標準向きに合わせて調整してください（例: 上向きスプライトなら angle - 90f）
+                transform.rotation = Quaternion.Euler(0f, 0f, angle);
+            }
 
             // 4. 表示フラグの判定
             bool isAiming = IsAiming();
@@ -229,6 +252,10 @@ namespace Honjo
             // 瞬時に加速力を与える
             rb.AddForce(dashDirection * playerParameter.dashForce, ForceMode2D.Impulse);
 
+            // 一閃演出（変形処理）の開始
+            if (scaleCoroutine != null) StopCoroutine(scaleCoroutine);
+            scaleCoroutine = StartCoroutine(IssenScaleRoutine(playerParameter.dashDuration));
+
             float timer = 0f;
 
             while (timer < playerParameter.dashDuration)
@@ -251,18 +278,33 @@ namespace Honjo
                     // 壁にヒットした場合
                     if (hit.collider != null)
                     {
-                        // 1. めり込みを防止するため、壁の表面から半径分だけ浮かせた位置に補正
+                        // 1. めり込み防止の位置補正
                         Vector2 safePosition = hit.point + (hit.normal * (playerParameter.playerRadius + 0.01f));
                         rb.position = safePosition;
 
-                        // 2. 進行方向の速度ベクトルを壁の法線（hit.normal）に対して反射させる
+                        // 2. 進行方向の速度ベクトルを壁の法線に対して反射
                         Vector2 reflectedVelocity = Vector2.Reflect(rb.linearVelocity, hit.normal);
-
-                        // 3. 反発力（bounciness）を掛けて速度を再設定
                         rb.linearVelocity = reflectedVelocity * playerParameter.bounciness;
 
-                        // ※壁に当たったらそこでダッシュ状態を終了したい場合は下の break のコメントアウトを解除してください
-                        // break; 
+                        // 【修正ポイント】2D用に Z 軸の回転角度を計算してエフェクトを再生
+                        if (wallHitEffectPool != null)
+                        {
+                            // 壁の法線（hit.normal）が指す角度（度数法）を計算
+                            float effectAngle = Mathf.Atan2(hit.normal.y, hit.normal.x) * Mathf.Rad2Deg;
+
+                            // Z軸のみ回転させた Quaternion を作成
+                            Quaternion effectRotation = Quaternion.Euler(0f, 0f, effectAngle);
+
+                            // 壁の表面位置に、2D平面上の正しい向きで再生！
+                            wallHitEffectPool.PlayEffect(hit.point, effectRotation);
+                        }
+
+                        // 3. プレイヤー本体の向きを跳ね返り方向に更新
+                        if (reflectedVelocity.sqrMagnitude > 0.01f)
+                        {
+                            float reflectAngle = Mathf.Atan2(reflectedVelocity.y, reflectedVelocity.x) * Mathf.Rad2Deg;
+                            transform.rotation = Quaternion.Euler(0f, 0f, reflectAngle);
+                        }
                     }
                 }
 
@@ -271,6 +313,30 @@ namespace Honjo
 
             rb.linearDamping = playerParameter.linearDamping;
             isDashing = false;
+        }
+
+        /// <summary>
+        /// ダッシュ時に細長くなり、ダッシュ時間に同期して滑らかに元の形に戻る
+        /// </summary>
+        private IEnumerator IssenScaleRoutine(float duration)
+        {
+            float timer = 0f;
+
+            while (timer < duration)
+            {
+                timer += Time.deltaTime;
+                float progress = timer / duration;
+
+                // アニメーションカーブ評価値（1.0 -> 0.0）
+                float eval = scaleCurve.Evaluate(progress);
+
+                // originalScale と dashScale の間を評価値で補間
+                visualTransform.localScale = Vector3.Lerp(originalScale, dashScale, eval);
+
+                yield return null;
+            }
+
+            visualTransform.localScale = originalScale;
         }
 
         /// <summary>

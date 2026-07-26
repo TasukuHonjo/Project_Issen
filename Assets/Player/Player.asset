@@ -21,7 +21,7 @@ MonoBehaviour:
   dashLinearDamping: 10
   dashStaminaCost: 30
   maxStamina: 100
-  staminaRecoveryRate: 15
+  staminaRecoveryRate: 50
   wallLayer:
     serializedVersion: 2
     m_Bits: 64
