@@ -18,4 +18,9 @@ public class PlayerParameter : ScriptableObject
     [Header("スタミナ設定")]
     public float maxStamina = 100f;         // 最大スタミナ
     public float staminaRecoveryRate = 15f; // 1秒あたりのスタミナ回復量（じわじわ回復）
+
+    [Header("壁跳ね返り設定")]
+    public LayerMask wallLayer;      // 壁のレイヤー
+    public float playerRadius = 0.5f; // プレイヤーの当たり判定の半径
+    [Range(0f, 1f)] public float bounciness = 0.8f; // 反発係数 (1.0 = 減速なしで跳ね返る, 0.5 = 勢い半減)
 }

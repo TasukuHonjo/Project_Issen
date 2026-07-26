@@ -130,7 +130,7 @@ GameObject:
   - component: {fileID: 864562153}
   - component: {fileID: 864562155}
   - component: {fileID: 864562154}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wall (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -303,7 +303,7 @@ GameObject:
   - component: {fileID: 974351202}
   - component: {fileID: 974351204}
   - component: {fileID: 974351203}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wall (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -441,7 +441,7 @@ GameObject:
   - component: {fileID: 1335518394}
   - component: {fileID: 1335518396}
   - component: {fileID: 1335518395}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wall (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -579,7 +579,7 @@ GameObject:
   - component: {fileID: 1669848634}
   - component: {fileID: 1669848636}
   - component: {fileID: 1669848635}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -845,9 +845,29 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 2215757355533984247, guid: 0589af304bb72404ba29e0adf8365b4a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10
+      objectReference: {fileID: 0}
     - target: {fileID: 4023307292924554565, guid: 0589af304bb72404ba29e0adf8365b4a, type: 3}
       propertyPath: m_Name
       value: GameSet
+      objectReference: {fileID: 0}
+    - target: {fileID: 4503271484222079519, guid: 0589af304bb72404ba29e0adf8365b4a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -10
+      objectReference: {fileID: 0}
+    - target: {fileID: 4599947198160485560, guid: 0589af304bb72404ba29e0adf8365b4a, type: 3}
+      propertyPath: orthographic size
+      value: 5.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 8954653835965659195, guid: 0589af304bb72404ba29e0adf8365b4a, type: 3}
+      propertyPath: m_AnchorMax.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8954653835965659195, guid: 0589af304bb72404ba29e0adf8365b4a, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
