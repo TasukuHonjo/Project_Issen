@@ -19,6 +19,11 @@ MonoBehaviour:
   dashForce: 1000
   dashDuration: 0.3
   dashLinearDamping: 10
-  dashStaminaCost: 10
+  dashStaminaCost: 30
   maxStamina: 100
-  staminaRecoveryRate: 15
+  staminaRecoveryRate: 50
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  playerRadius: 0.5
+  bounciness: 0.35
