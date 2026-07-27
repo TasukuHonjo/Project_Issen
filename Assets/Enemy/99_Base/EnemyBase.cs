@@ -1,6 +1,11 @@
 using UnityEngine;
 
-public class EnemyBase : MonoBehaviour
+public interface IDamageable
+{
+    void TakeDamage(int damage);
+}
+
+public class EnemyBase : MonoBehaviour, IDamageable
 {
     [Header("参照データ (ScriptableObjects)")]
     [SerializeField] private EnemyDataSO statusData;
@@ -13,6 +18,10 @@ public class EnemyBase : MonoBehaviour
 
     // この敵専用の移動状態データを保持
     private EnemyMoveState moveState;
+
+    [Header("UI演出")]
+    [SerializeField] private DamageText damageTextPrefab; // ダメージテキストのプレハブ
+    [SerializeField] private Vector3 damageTextOffset = new Vector3(0f, 1.2f, 0f); // 敵の頭上のオフセット位置
 
     private void Awake()
     {
@@ -54,6 +63,26 @@ public class EnemyBase : MonoBehaviour
     {
         int actualDamage = Mathf.Max(1, damage - statusData.defense);
         currentHp -= actualDamage;
-        if (currentHp <= 0) Destroy(gameObject);
+
+        //ダメージUIの生成＆実行
+        ShowDamageUI(actualDamage);
+
+        if (currentHp <= 0)
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    private void ShowDamageUI(int damage)
+    {
+        if (damageTextPrefab != null)
+        {
+            // 敵の頭上位置に生成
+            Vector3 spawnPosition = transform.position + damageTextOffset;
+            DamageText popUp = Instantiate(damageTextPrefab, spawnPosition, Quaternion.identity);
+
+            // 数値をセットして演出開始
+            popUp.Setup(damage);
+        }
     }
 }

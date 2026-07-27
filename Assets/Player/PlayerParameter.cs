@@ -3,6 +3,12 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "PlayerParameter", menuName = "Scriptable Objects/PlayerParameter")]
 public class PlayerParameter : ScriptableObject
 {
+    [Header("基本パラメータ")]
+    public int hp = 100;
+    public int attack = 10;
+    public int defence = 5;
+    public int speed = 3;
+
     [Header("Rigidbody2Dの数値")]
     public float mass = 10;
     public float linearDamping = 3;

@@ -17,11 +17,13 @@ namespace Honjo
 
         [Header("プレイヤーのパラメータ")]
         [SerializeField] private PlayerParameter playerParameter;
+        public PlayerParameter PlayerParameter => playerParameter;
 
         [Header("外部参照")]
         [SerializeField] private DashIndicator dashIndicator;
         [SerializeField] private StaminaBarUI staminaBarUI;
         [SerializeField] private EffectPool wallHitEffectPool;
+        [SerializeField] private PlayerAttack playerAttack;
 
         [Header("一閃（Squash & Stretch）演出")]
         [SerializeField] private Transform visualTransform; // プレイヤーの見た目（SpriteRenderer等のオブジェクト）
@@ -247,6 +249,9 @@ namespace Honjo
             rb.linearDamping = playerParameter.dashLinearDamping;
             currentStamina -= playerParameter.dashStaminaCost;
 
+            //【ダッシュ開始】攻撃判定を有効化
+            if (playerAttack != null) playerAttack.SetAttackActive(true);
+
             Vector2 dashDirection = GetDashDirection();
 
             // 瞬時に加速力を与える
@@ -313,6 +318,9 @@ namespace Honjo
 
             rb.linearDamping = playerParameter.linearDamping;
             isDashing = false;
+
+            //【ダッシュ終了】攻撃判定を無効化
+            if (playerAttack != null) playerAttack.SetAttackActive(false);
         }
 
         /// <summary>
