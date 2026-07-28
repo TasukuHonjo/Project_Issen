@@ -30,6 +30,18 @@ namespace Honjo
         [SerializeField] private Vector3 dashScale = new Vector3(2.2f, 0.25f, 1f); // X: 伸び(進行方向), Y: 厚み(細さ)
         [SerializeField] private AnimationCurve scaleCurve = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f); // 演出カーブ
 
+        [Header("エイムアシスト設定")]
+        [SerializeField] private bool enableAimAssist = true;         // アシストのON/OFF
+        [SerializeField] private float assistRadius = 8.0f;            // 検索半径
+        [SerializeField] private float assistAngle = 60.0f;           // 扇状の画角（例: 60度なら入力の左右30度以内）
+        [SerializeField] private float assistHoldTime = 0.25f;         // ★新規：アシストを継続させる時間（秒）
+        [SerializeField] private LayerMask enemyLayer;               // 敵のレイヤー
+        [Range(0f, 1f)]
+        [SerializeField] private float assistStrength = 1.0f;          // 1.0fで完全に敵へ吸い付き、0.0fで補正なし
+
+        private Transform currentAssistTarget = null; // 現在ロック中の敵
+        private float assistTimer = 0f;               // アシスト継続用タイマー
+
         private Rigidbody2D rb;
         private Camera mainCamera;
         private PlayerInput playerInput;
@@ -127,16 +139,13 @@ namespace Honjo
                 staminaBarUI.UpdateStamina(currentStamina, playerParameter.maxStamina, hasEnoughStamina);
             }
 
-            // 3. ダッシュ方向の取得
+            // 3. ダッシュ方向の取得（エイムアシスト補正済み）
             Vector2 dashDir = GetDashDirection();
 
-            // 【修正ポイント】ダッシュ中でない時だけ、エイム入力に合わせて回転させる
+            // ダッシュ中でない時だけ、エイム入力に合わせて回転させる
             if (!isDashing && dashDir.sqrMagnitude > 0.01f)
             {
-                // 入力ベクトルから角度（度数法）を計算
                 float angle = Mathf.Atan2(dashDir.y, dashDir.x) * Mathf.Rad2Deg;
-
-                // スプライトの標準向きに合わせて調整してください（例: 上向きスプライトなら angle - 90f）
                 transform.rotation = Quaternion.Euler(0f, 0f, angle);
             }
 
@@ -175,22 +184,18 @@ namespace Honjo
             // ■ キーボード＆マウス操作時
             if (Mouse.current != null)
             {
-                // マウスを動かした、または右クリック中の場合
                 bool isMouseMoving = Mouse.current.delta.ReadValue().sqrMagnitude > 0.1f;
                 bool isRightClicking = Mouse.current.rightButton.isPressed;
 
                 if (isMouseMoving || isRightClicking)
                 {
-                    // 動いた瞬間にタイマーをリセット（満タンにする）
                     mouseAimTimer = mouseAimHoldTime;
                 }
                 else if (mouseAimTimer > 0f)
                 {
-                    // マウスを止めている間は時間を減らす
                     mouseAimTimer -= Time.deltaTime;
                 }
 
-                // タイマーが残っていれば「エイム継続中」とみなす
                 return mouseAimTimer > 0f;
             }
 
@@ -224,7 +229,6 @@ namespace Honjo
 
         private void OnAttack(InputValue value)
         {
-            // ボタンが「押し込まれた時」
             if (value.isPressed)
             {
                 if (!isDashing && currentStamina >= playerParameter.dashStaminaCost)
@@ -232,7 +236,6 @@ namespace Honjo
                     isButtonHolding = true;
                 }
             }
-            // ボタンが「離された時」（ダッシュ発動）
             else
             {
                 if (isButtonHolding)
@@ -249,15 +252,12 @@ namespace Honjo
             rb.linearDamping = playerParameter.dashLinearDamping;
             currentStamina -= playerParameter.dashStaminaCost;
 
-            //【ダッシュ開始】攻撃判定を有効化
             if (playerAttack != null) playerAttack.SetAttackActive(true);
 
             Vector2 dashDirection = GetDashDirection();
 
-            // 瞬時に加速力を与える
             rb.AddForce(dashDirection * playerParameter.dashForce, ForceMode2D.Impulse);
 
-            // 一閃演出（変形処理）の開始
             if (scaleCoroutine != null) StopCoroutine(scaleCoroutine);
             scaleCoroutine = StartCoroutine(IssenScaleRoutine(playerParameter.dashDuration));
 
@@ -271,7 +271,6 @@ namespace Honjo
 
                 if (moveDistance > 0.001f)
                 {
-                    // 進行方向に CircleCast を飛ばして壁を判定
                     RaycastHit2D hit = Physics2D.CircleCast(
                         rb.position,
                         playerParameter.playerRadius,
@@ -280,34 +279,24 @@ namespace Honjo
                         playerParameter.wallLayer
                     );
 
-                    // 壁にヒットした場合
                     if (hit.collider != null)
                     {
-                        // 1. めり込み防止の位置補正
                         Vector2 safePosition = hit.point + (hit.normal * (playerParameter.playerRadius + 0.01f));
                         rb.position = safePosition;
 
-                        HitFeedbackManager.Instance.PlayHitFeedback(0,0.75f,0.1f);
+                        HitFeedbackManager.Instance.PlayHitFeedback(0, 0.75f, 0.1f);
                         if (playerAttack != null) playerAttack.SetAttackActive(false);
 
-                        // 2. 進行方向の速度ベクトルを壁の法線に対して反射
                         Vector2 reflectedVelocity = Vector2.Reflect(rb.linearVelocity, hit.normal);
                         rb.linearVelocity = reflectedVelocity * playerParameter.bounciness;
 
-                        // 【修正ポイント】2D用に Z 軸の回転角度を計算してエフェクトを再生
                         if (wallHitEffectPool != null)
                         {
-                            // 壁の法線（hit.normal）が指す角度（度数法）を計算
                             float effectAngle = Mathf.Atan2(hit.normal.y, hit.normal.x) * Mathf.Rad2Deg;
-
-                            // Z軸のみ回転させた Quaternion を作成
                             Quaternion effectRotation = Quaternion.Euler(0f, 0f, effectAngle);
-
-                            // 壁の表面位置に、2D平面上の正しい向きで再生！
                             wallHitEffectPool.PlayEffect(hit.point, effectRotation);
                         }
 
-                        // 3. プレイヤー本体の向きを跳ね返り方向に更新
                         if (reflectedVelocity.sqrMagnitude > 0.01f)
                         {
                             float reflectAngle = Mathf.Atan2(reflectedVelocity.y, reflectedVelocity.x) * Mathf.Rad2Deg;
@@ -322,13 +311,9 @@ namespace Honjo
             rb.linearDamping = playerParameter.linearDamping;
             isDashing = false;
 
-            //【ダッシュ終了】攻撃判定を無効化
             if (playerAttack != null) playerAttack.SetAttackActive(false);
         }
 
-        /// <summary>
-        /// ダッシュ時に細長くなり、ダッシュ時間に同期して滑らかに元の形に戻る
-        /// </summary>
         private IEnumerator IssenScaleRoutine(float duration)
         {
             float timer = 0f;
@@ -337,11 +322,8 @@ namespace Honjo
             {
                 timer += Time.deltaTime;
                 float progress = timer / duration;
-
-                // アニメーションカーブ評価値（1.0 -> 0.0）
                 float eval = scaleCurve.Evaluate(progress);
 
-                // originalScale と dashScale の間を評価値で補間
                 visualTransform.localScale = Vector3.Lerp(originalScale, dashScale, eval);
 
                 yield return null;
@@ -351,23 +333,22 @@ namespace Honjo
         }
 
         /// <summary>
-        /// アクティブなデバイスに応じたダッシュ方向を取得する
+        /// アクティブなデバイスに応じたダッシュ方向を取得する（エイムアシスト対応）
         /// </summary>
         public Vector2 GetDashDirection()
         {
+            Vector2 rawDir = lastDashDirection;
+
             // ■ ゲームパッド操作時
             if (currentDevice == ControlDeviceType.Gamepad)
             {
                 if (lookInput.sqrMagnitude > 0.1f)
                 {
-                    lastDashDirection = lookInput.normalized;
+                    rawDir = lookInput.normalized;
                 }
-
-                return lastDashDirection;
             }
-
             // ■ キーボード＆マウス操作時
-            if (mainCamera != null && Mouse.current != null)
+            else if (mainCamera != null && Mouse.current != null)
             {
                 Vector2 mouseScreenPos = Mouse.current.position.ReadValue();
                 Vector3 mouseWorldPos = mainCamera.ScreenToWorldPoint(mouseScreenPos);
@@ -377,18 +358,117 @@ namespace Honjo
 
                 if (mouseDirection.sqrMagnitude > 0.01f)
                 {
-                    lastDashDirection = mouseDirection.normalized;
-                    return lastDashDirection;
+                    rawDir = mouseDirection.normalized;
+                }
+                else if (moveInput != Vector2.zero)
+                {
+                    rawDir = moveInput;
+                }
+            }
+            else if (moveInput != Vector2.zero)
+            {
+                rawDir = moveInput;
+            }
+
+            // ■ エイムアシスト処理（入力方向の扇状エリア内の敵へ補正）を適用
+            Vector2 finalDir = ApplyAimAssist(rawDir);
+            lastDashDirection = finalDir;
+
+            return lastDashDirection;
+        }
+
+        /// <summary>
+        /// 入力方向の扇状（Cone）エリア内にいる敵へエイムアシストを適用する（指定時間だけ継続）
+        /// </summary>
+        private Vector2 ApplyAimAssist(Vector2 inputDirection)
+        {
+            if (!enableAimAssist || inputDirection.sqrMagnitude < 0.01f)
+            {
+                ResetAssist();
+                return inputDirection;
+            }
+
+            // 扇形エリア内のベストな敵を検索
+            Transform targetEnemy = GetBestEnemyInCone(inputDirection);
+
+            if (targetEnemy != null)
+            {
+                // 新しいターゲットに切り替わったらタイマーをセット
+                if (targetEnemy != currentAssistTarget)
+                {
+                    currentAssistTarget = targetEnemy;
+                    assistTimer = assistHoldTime;
+                }
+            }
+            else
+            {
+                // 範囲内に敵がいなくなったら即リセット
+                ResetAssist();
+                return inputDirection;
+            }
+
+            // タイマーが残っている時間だけ吸い付きを適用
+            if (assistTimer > 0f)
+            {
+                assistTimer -= Time.deltaTime;
+
+                // 敵への方向ベクトルを計算
+                Vector2 dirToEnemy = ((Vector2)currentAssistTarget.position - (Vector2)transform.position).normalized;
+
+                // assistStrength(0~1) に応じて補間
+                Vector2 assistedDir = Vector2.Lerp(inputDirection.normalized, dirToEnemy, assistStrength);
+                return assistedDir.normalized;
+            }
+
+            // タイマー切れ（0.25秒経過）後はプレイヤーの生の入力を返す
+            return inputDirection;
+        }
+
+        /// <summary>
+        /// アシストターゲットとタイマーのリセット
+        /// </summary>
+        private void ResetAssist()
+        {
+            currentAssistTarget = null;
+            assistTimer = 0f;
+        }
+
+        /// <summary>
+        /// 入力方向の扇状（Cone）エリア内にいる敵の中から、最も入力方向に近い（角度差が小さい）敵を取得する
+        /// </summary>
+        private Transform GetBestEnemyInCone(Vector2 inputDirection)
+        {
+            Collider2D[] hits = Physics2D.OverlapCircleAll(transform.position, assistRadius, enemyLayer);
+
+            Transform bestTarget = null;
+            float minAngle = float.MaxValue;
+
+            Vector2 playerPos = transform.position;
+            Vector2 normalizedInput = inputDirection.normalized;
+
+            foreach (var col in hits)
+            {
+                if (col.TryGetComponent<IDamageable>(out _))
+                {
+                    Vector2 dirToEnemy = ((Vector2)col.transform.position - playerPos).normalized;
+
+                    // 入力方向と敵方向の角度差（0～180度）を計算
+                    float angle = Vector2.Angle(normalizedInput, dirToEnemy);
+
+                    // 設定した扇状の範囲内（アシスト角度の半分以下）に収まっているかチェック
+                    if (angle <= assistAngle * 0.5f)
+                    {
+                        // より入力の正面（角度差が最小）の敵を選択
+                        if (angle < minAngle)
+                        {
+                            minAngle = angle;
+                            bestTarget = col.transform;
+                        }
+                    }
                 }
             }
 
-            if (moveInput != Vector2.zero)
-            {
-                lastDashDirection = moveInput;
-                return lastDashDirection;
-            }
-
-            return lastDashDirection;
+            return bestTarget;
         }
 
         private void RecoverStamina()
@@ -397,6 +477,25 @@ namespace Honjo
             {
                 currentStamina += playerParameter.staminaRecoveryRate * Time.deltaTime;
                 currentStamina = Mathf.Min(currentStamina, playerParameter.maxStamina);
+            }
+        }
+
+        // シーンビューでアシスト範囲（円と扇状のライン）を表示
+        private void OnDrawGizmosSelected()
+        {
+            Gizmos.color = Color.cyan;
+            Gizmos.DrawWireSphere(transform.position, assistRadius);
+
+            // 最後に保持したダッシュ方向に対して、アシスト有効角度（扇形）を描画
+            Vector3 forward = lastDashDirection.normalized;
+            if (forward.sqrMagnitude > 0.01f)
+            {
+                Vector3 leftDir = Quaternion.Euler(0, 0, assistAngle * 0.5f) * forward;
+                Vector3 rightDir = Quaternion.Euler(0, 0, -assistAngle * 0.5f) * forward;
+
+                Gizmos.color = Color.yellow;
+                Gizmos.DrawRay(transform.position, leftDir * assistRadius);
+                Gizmos.DrawRay(transform.position, rightDir * assistRadius);
             }
         }
     }
