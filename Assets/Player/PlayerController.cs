@@ -288,6 +288,7 @@ namespace Honjo
                         rb.position = safePosition;
 
                         HitFeedbackManager.Instance.PlayHitFeedback(0,0.75f,0.1f);
+                        if (playerAttack != null) playerAttack.SetAttackActive(false);
 
                         // 2. 進行方向の速度ベクトルを壁の法線に対して反射
                         Vector2 reflectedVelocity = Vector2.Reflect(rb.linearVelocity, hit.normal);
