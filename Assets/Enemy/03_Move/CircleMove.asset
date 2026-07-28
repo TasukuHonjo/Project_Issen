@@ -12,3 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4f39780876177749b6b774c31bdd3c6, type: 3}
   m_Name: CircleMove
   m_EditorClassIdentifier: Assembly-CSharp::CircleMoveSO
+  radius: 4.5
+  clockwise: 1

@@ -1,3 +1,4 @@
+using Honjo;
 using UnityEngine;
 
 public interface IDamageable
@@ -63,7 +64,7 @@ public class EnemyBase : MonoBehaviour, IDamageable
     {
         int actualDamage = Mathf.Max(1, damage - statusData.defense);
         currentHp -= actualDamage;
-
+        HitFeedbackManager.Instance.PlayHitFeedback();
         //ダメージUIの生成＆実行
         ShowDamageUI(actualDamage);
 

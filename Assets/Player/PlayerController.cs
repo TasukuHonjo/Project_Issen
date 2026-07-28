@@ -287,6 +287,8 @@ namespace Honjo
                         Vector2 safePosition = hit.point + (hit.normal * (playerParameter.playerRadius + 0.01f));
                         rb.position = safePosition;
 
+                        HitFeedbackManager.Instance.PlayHitFeedback(0,0.75f,0.1f);
+
                         // 2. 進行方向の速度ベクトルを壁の法線に対して反射
                         Vector2 reflectedVelocity = Vector2.Reflect(rb.linearVelocity, hit.normal);
                         rb.linearVelocity = reflectedVelocity * playerParameter.bounciness;
