@@ -498,5 +498,15 @@ namespace Honjo
                 Gizmos.DrawRay(transform.position, rightDir * assistRadius);
             }
         }
+        /// <summary>
+        /// スタミナを回復する（回復アイテム等から呼び出す）
+        /// </summary>
+        public void RestoreStamina(float amount)
+        {
+            if (playerParameter == null) return;
+
+            currentStamina += amount;
+            currentStamina = Mathf.Min(currentStamina, playerParameter.maxStamina);
+        }
     }
 }

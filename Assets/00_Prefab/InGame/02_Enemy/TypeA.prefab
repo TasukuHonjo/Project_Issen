@@ -110,6 +110,7 @@ MonoBehaviour:
   moveBehavior: {fileID: 11400000, guid: 3f2cf2141d5f53544a64e157f11ca5f1, type: 2}
   attackBehavior: {fileID: 11400000, guid: 2b087adc45ca4b34c959355a42e5cd07, type: 2}
   currentHp: 0
+  staminaItemPrefab: {fileID: 5102822360551564180, guid: 33aafcee986eee341ae656e4f2f101ba, type: 3}
   damageTextPrefab: {fileID: 2684522588875836504, guid: 51651357dc3440e4b83a785014f4e7bc, type: 3}
   damageTextOffset: {x: 0, y: 1.2, z: 0}
   visualTransform: {fileID: 0}

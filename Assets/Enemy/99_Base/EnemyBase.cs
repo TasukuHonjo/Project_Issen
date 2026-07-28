@@ -19,6 +19,8 @@ public class EnemyBase : MonoBehaviour, IDamageable
     [SerializeField] private int currentHp;
     private Transform playerTarget;
 
+    [SerializeField] private GameObject staminaItemPrefab; // インスペクターでセット
+
     // この敵専用の移動状態データを保持
     private EnemyMoveState moveState;
 
@@ -199,6 +201,19 @@ public class EnemyBase : MonoBehaviour, IDamageable
     {
         // 1. 当たり判定をオフにして連撃が入らないようにする
         if (TryGetComponent<Collider2D>(out var col)) col.enabled = false;
+
+        // ★ 1.5. スタミナアイテムの生成処理を追加
+        if (staminaItemPrefab != null)
+        {
+            GameObject item = Instantiate(staminaItemPrefab, transform.position, Quaternion.identity);
+
+            // ドロップ時にぽんっとランダムな方向へ弾き飛ばす演出（Rigidbody2Dがある場合）
+            if (item.TryGetComponent<Rigidbody2D>(out var itemRb))
+            {
+                Vector2 randomDir = Random.insideUnitCircle.normalized;
+                itemRb.AddForce(randomDir * 3.0f, ForceMode2D.Impulse);
+            }
+        }
 
         // 2. GameObject 自体は消さず、見た目（SpriteRenderer）だけを非表示にする
         // （これで Transform の位置情報が狂うのを防ぎます）
