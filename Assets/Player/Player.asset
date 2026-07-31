@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 72b2f55c862216c4ba11865cac7c54bb, type: 3}
+  m_Name: Player
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerParameter
+  hp: 100
+  attack: 50
+  defence: 5
+  speed: 3
+  mass: 10
+  linearDamping: 3
+  moveForce: 600
+  maxSpeed: 12.5
+  dashForce: 1000
+  dashDuration: 0.3
+  dashLinearDamping: 10
+  dashStaminaCost: 30
+  maxStamina: 100
+  staminaRecoveryRate: 50
+  wallLayer:
+    serializedVersion: 2
+    m_Bits: 64
+  playerRadius: 0.5
+  bounciness: 0.35
