@@ -10,8 +10,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2612408165499304770}
   - component: {fileID: 7536136622677173969}
-  - component: {fileID: 2921533442292187415}
   - component: {fileID: 1617478601771091590}
+  - component: {fileID: 3327696811255338764}
   m_Layer: 0
   m_Name: StaminaItem
   m_TagString: Untagged
@@ -83,7 +83,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 9
   m_MaskInteraction: 0
-  m_Sprite: {fileID: -9095717837082945937, guid: 207ee8102dd4143d288186ef0be518ee, type: 3}
+  m_Sprite: {fileID: -2413806693520163455, guid: 4adeaf2d2b1c7417e89f026626d8264f, type: 3}
   m_Color: {r: 1, g: 0.7126374, b: 0, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -93,8 +93,24 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
---- !u!70 &2921533442292187415
-CapsuleCollider2D:
+--- !u!114 &1617478601771091590
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5102822360551564180}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30e601018f36d3b4c99485eea9d4e7f4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Honjo.StaminaItem
+  recoveryAmount: 25
+  waitTime: 1
+  moveSpeed: 15
+  accel: 20
+--- !u!58 &3327696811255338764
+CircleCollider2D:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -128,21 +144,4 @@ CapsuleCollider2D:
   m_CompositeOperation: 0
   m_CompositeOrder: 0
   m_Offset: {x: 0, y: 0}
-  m_Size: {x: 1, y: 2}
-  m_Direction: 0
---- !u!114 &1617478601771091590
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5102822360551564180}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 30e601018f36d3b4c99485eea9d4e7f4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Honjo.StaminaItem
-  recoveryAmount: 25
-  waitTime: 1
-  moveSpeed: 15
-  accel: 20
+  m_Radius: 0.5
