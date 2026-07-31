@@ -11,6 +11,8 @@ GameObject:
   - component: {fileID: 6435607166013621266}
   - component: {fileID: 6511002945506079683}
   - component: {fileID: 54440153811054838}
+  - component: {fileID: 318446621171938622}
+  - component: {fileID: 8144044913123856496}
   m_Layer: 0
   m_Name: CinemachineCamera
   m_TagString: Untagged
@@ -95,3 +97,33 @@ MonoBehaviour:
     RotationDamping: {x: 1, y: 1, z: 1}
     QuaternionDamping: 1
   FollowOffset: {x: 0, y: 0, z: -10}
+--- !u!114 &318446621171938622
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 32581458750040254}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 68bb026fafb42b14791938953eaace77, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.Cinemachine::Unity.Cinemachine.CinemachineBasicMultiChannelPerlin
+  NoiseProfile: {fileID: 11400000, guid: 7e4289944e765b448a50d1108384a2b1, type: 2}
+  PivotOffset: {x: 0, y: 0, z: 0}
+  AmplitudeGain: 0
+  FrequencyGain: 1
+  m_NoiseOffsets: {x: 0, y: 0, z: 0}
+--- !u!114 &8144044913123856496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 32581458750040254}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2188b127e18282b41ae31e0c79da911e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Honjo.HitFeedbackManager
+  virtualCamera: {fileID: 6511002945506079683}
